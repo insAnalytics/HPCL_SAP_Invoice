@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Automated SAP Invoice Extraction and TDS Calculation System for HPCL.">
+    <title>HPCL SAP Invoice Automator | Dashboard</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS -->
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-surface">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">H</div>
+                    <span class="logo-text">HPCL SAP</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-view="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-view="invoices">
+                    <i data-lucide="file-text"></i>
+                    <span>Invoices</span>
+                </a>
+                <a href="#" class="nav-item" data-view="settings">
+                    <i data-lucide="settings"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">AC</div>
+                    <div class="user-info">
+                        <span class="user-name">Ayan Chatterjee</span>
+                        <span class="user-role">Administrator</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="search-bar">
+                    <i data-lucide="search"></i>
+                    <input type="text" placeholder="Search invoices or documents...">
+                </div>
+                <div class="top-bar-actions">
+                    <button class="btn btn-primary" id="sync-sap-btn">
+                        <i data-lucide="refresh-cw"></i>
+                        <span>Sync with SAP</span>
+                    </button>
+                    <button class="btn btn-icon notification-btn">
+                        <i data-lucide="bell"></i>
+                        <span class="badge"></span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-viewport" id="view-dashboard">
+                <div class="view-header">
+                    <h1>Operations Overview</h1>
+                    <p class="subtitle">Automated Invoice Extraction & TDS Processing</p>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon icon-blue">
+                            <i data-lucide="file-text"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Total Invoices</span>
+                            <h2 class="kpi-value" id="stat-total-invoices">42</h2>
+                            <span class="kpi-trend trend-up">+12% from last month</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon icon-green">
+                            <i data-lucide="indian-rupee"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Sales Value</span>
+                            <h2 class="kpi-value" id="stat-total-sales">₹1,24,50,000</h2>
+                            <span class="kpi-trend trend-up">+8.4% growth</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon icon-orange">
+                            <i data-lucide="percent"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Total TDS (0.1%)</span>
+                            <h2 class="kpi-value" id="stat-total-tds">₹12,450</h2>
+                            <span class="kpi-trend">Fixed statutory rate</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon icon-purple">
+                            <i data-lucide="check-circle"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Ready for Payment</span>
+                            <h2 class="kpi-value" id="stat-net-payable">₹1,24,37,550</h2>
+                            <span class="kpi-trend">After TDS adjustment</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-secondary-grid">
+                    <!-- Chart -->
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3>Financial Trend</h3>
+                            <div class="card-actions">
+                                <select class="dropdown-select">
+                                    <option>Last 7 Days</option>
+                                    <option>Last 30 Days</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="mainChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="card activity-card">
+                        <div class="card-header">
+                            <h3>Recent Sync Activity</h3>
+                            <button class="btn btn-link">View All</button>
+                        </div>
+                        <div class="activity-list" id="recent-activity">
+                            <!-- Items populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Invoice Table Section -->
+                <div class="card table-card">
+                    <div class="card-header">
+                        <div class="title-group">
+                            <h3>Extracted Invoice Data</h3>
+                            <span class="badge badge-info" id="invoice-count-badge">8 New</span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-outline" id="export-btn">
+                                <i data-lucide="download"></i>
+                                <span>Export to Excel</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="invoice-table">
+                            <thead>
+                                <tr>
+                                    <th>Invoice #</th>
+                                    <th>Vendor Name</th>
+                                    <th>Date</th>
+                                    <th>Base Amount</th>
+                                    <th>Tax (GST)</th>
+                                    <th>Total Value</th>
+                                    <th>TDS (0.1%)</th>
+                                    <th>Net Payable</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="sync-modal" class="modal">
+        <div class="modal-content">
+            <div class="sync-loader">
+                <div class="spinner"></div>
+                <div class="sync-steps">
+                    <p class="step active" id="step-1">Connecting to SAP Portal...</p>
+                    <p class="step" id="step-2">Downloading Invoice PDF/Excel...</p>
+                    <p class="step" id="step-3">Extracting Base, Tax, and Sales details...</p>
+                    <p class="step" id="step-4">Calculating statutory TDS (0.1%)...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/sap_service.js"></script>
+    <script src="js/excel_generator.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
